@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Foodie | Modern Food Delivery App</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥗</text></svg>">
+  
+  <!-- Fonts: Plus Jakarta Sans for clean modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              green: '#23A056',
+              greenDark: '#1E8A49',
+              greenLight: '#E8F8EE',
+              hero: '#154829',
+              lime: '#D4F754',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Hide scrollbars for slick app look */
+    ::-webkit-scrollbar { display: none; width: 0px; height: 0px; }
+    * { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* Device frame styling */
+    .iphone-bezel {
+      box-shadow: 
+        0 0 0 4px #27272a,
+        0 0 0 8px #18181b,
+        0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Soft smooth transition */
+    .smooth-scroll {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(0.97); }
+    }
+    .pulse-subtle {
+      animation: pulse-subtle 3s infinite ease-in-out;
+    }
+
+    @keyframes ride-bounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .ride-bounce {
+      animation: ride-bounce 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="bg-zinc-950 text-gray-900 min-h-screen antialiased flex flex-col items-center justify-start font-sans selection:bg-emerald-500 selection:text-white py-0 sm:py-6 overflow-x-hidden">
+
+  <!-- TOP TOOLBAR: Device switcher & controls -->
+  <header class="w-full max-w-4xl px-4 py-2.5 flex items-center justify-between text-xs text-zinc-400 z-50">
+    <div class="flex items-center gap-2">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></div>
+      <span class="font-extrabold text-white text-sm tracking-tight flex items-center gap-1.5">
+        <span>🥗</span> Foodie App
+      </span>
+      <span class="hidden sm:inline-block bg-emerald-950 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-md border border-emerald-800">
+        Flutter / iOS Clean UI
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Device View Toggle -->
+      <div class="bg-zinc-900 p-1 rounded-2xl border border-zinc-800 flex items-center gap-1">
+        <button 
+          id="view-toggle-mobile" 
+          onclick="toggleDeviceMode('mobile')" 
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#23A056] text-white shadow-sm flex items-center gap-1.5"
+          title="Simulator View (iPhone 17 Pro Max Frame)"
+        >
+          <span>📱</span> <span class="hidden sm:inline">iPhone Frame</span>
+        </button>
+        <button 
+          id="view-toggle-desktop" 
+          onclick="toggleDeviceMode('fullscreen')" 
+          class="px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800 flex items-center gap-1.5"
+          title="Full Screen Responsive View"
+        >
+          <span>🖥️</span> <span class="hidden sm:inline">Full Width</span>
+        </button>
+      </div>
+
+      <!-- Sound Toggle Button -->
+      <button 
+        id="sound-toggle-btn" 
+        onclick="toggleSound()" 
+        class="w-8 h-8 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-200 flex items-center justify-center text-sm transition-all"
+        title="Toggle Sound Effects"
+      >
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- IPHONE 17 PRO MAX CHASSIS CONTAINER -->
+  <div 
+    id="iphone-chassis" 
+    class="w-full max-w-[420px] h-[890px] rounded-[52px] bg-black p-3.5 shadow-[0_25px_70px_rgba(0,0,0,0.45)] border-[8px] border-zinc-800 relative flex flex-col overflow-hidden my-2 sm:my-4 transition-all duration-300"
+  >
+    <!-- Dynamic Island Pill Container -->
+    <div 
+      id="dynamic-island" 
+      class="absolute top-2.5 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full flex items-center justify-center transition-all duration-300 z-50 cursor-default shadow-md"
+    >
+      <div id="island-content" class="w-full flex items-center justify-between px-3 text-[10px] text-zinc-400 font-semibold">
+        <div class="w-2.5 h-2.5 rounded-full bg-zinc-800/80"></div>
+      </div>
+    </div>
+
+    <!-- Phone Screen Surface -->
+    <div class="w-full h-full bg-[#F7F8F9] rounded-[42px] overflow-hidden flex flex-col relative">
+
+      <!-- iOS Status Bar -->
+      <div class="w-full h-11 pt-2.5 px-7 flex items-center justify-between text-white z-40 bg-gradient-to-b from-[#257741] to-[#2B8449]">
+        <span class="text-xs font-bold tracking-tight">9:41</span>
+        <div class="flex items-center gap-1.5 text-xs">
+          <!-- Signal bars -->
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <rect x="2" y="16" width="3" height="6" rx="1"/>
+            <rect x="7" y="12" width="3" height="10" rx="1"/>
+            <rect x="12" y="8" width="3" height="14" rx="1"/>
+            <rect x="17" y="4" width="3" height="18" rx="1"/>
+          </svg>
+          <!-- Wifi -->
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21L24 8.98C20.93 5.9 16.69 4 12 4Z"/>
+          </svg>
+          <!-- Battery icon -->
+          <div class="w-5 h-2.5 border border-white rounded-[3px] p-0.5 flex items-center">
+            <div class="h-full w-full bg-white rounded-[1.5px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APP CONTENT AREA (Scrollable) -->
+      <div id="main-scroll-view" class="flex-1 overflow-y-auto smooth-scroll relative pb-20">
+
+        <!-- TAB 1: HOME STOREFRONT VIEW -->
+        <div id="view-home" class="space-y-4">
+
+          <!-- 1. TOP GREEN HEADER -->
+          <div class="bg-gradient-to-b from-[#2B8449] via-[#359B57] to-[#42B068] px-5 pt-2 pb-6 text-white rounded-b-[34px] shadow-sm relative">
+            <div class="flex items-center justify-between gap-3">
+              <!-- User Profile Avatar -->
+              <div 
+                onclick="switchTab('profile')" 
+                class="w-10 h-10 rounded-full bg-white/20 p-0.5 border-2 border-white/60 shadow-sm cursor-pointer flex-shrink-0 hover:scale-105 transition-transform"
+                title="View Profile"
+              >
+                <img 
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" 
+                  alt="User avatar" 
+                  class="w-full h-full object-cover rounded-full"
+                />
+              </div>
+
+              <!-- Location Dropdown Selector -->
+              <div 
+                onclick="openAddressModal()" 
+                class="flex-1 min-w-0 cursor-pointer text-left group"
+                title="Change Delivery Location"
+              >
+                <p class="text-[11px] text-emerald-100 flex items-center gap-1 font-semibold">
+                  <span>📍</span> Deliver to
+                </p>
+                <h2 id="header-address-text" class="text-xs font-bold text-white truncate flex items-center gap-1">
+                  <span class="font-black">Home</span> 
+                  <span class="text-emerald-100 font-normal">12 Jalan Ampang, Kuala Lumpur</span> 
+                  <span class="text-xs opacity-80 group-hover:translate-y-0.5 transition-transform">⌵</span>
+                </h2>
+              </div>
+
+              <!-- Notification Bell Button -->
+              <button 
+                onclick="openNotificationsModal()" 
+                class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white relative transition-all active:scale-95 flex-shrink-0"
+                title="Notifications"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <!-- Red dot -->
+                <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 border border-white"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. HERO PROMO BANNER: Fast & Free Delivery ("THIS WEEK") -->
+          <div class="px-4 -mt-4">
+            <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#103D20] via-[#164F2A] to-[#124223] text-white p-4 shadow-[0_8px_25px_rgba(16,61,32,0.28)] border border-emerald-900/50">
+              
+              <!-- Background Decorative Glowing Circles -->
+              <div class="absolute -right-6 -bottom-6 w-36 h-36 rounded-full bg-emerald-500/15 filter blur-xl pointer-events-none"></div>
+              <div class="absolute top-0 right-1/3 w-28 h-28 rounded-full bg-lime-400/10 filter blur-lg pointer-events-none"></div>
+
+              <div class="flex items-center justify-between gap-2 relative z-10">
+                <!-- Left Content -->
+                <div class="space-y-1.5 max-w-[190px]">
+                  <span class="inline-block text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-full border border-lime-400/60 text-lime-300 bg-lime-950/30">
+                    THIS WEEK
+                  </span>
+                  <h3 class="text-lg font-black text-white leading-tight">
+                    Fast & free delivery
+                  </h3>
+                  <p class="text-[11px] text-emerald-100/90 font-medium leading-none">
+                    Every order, on us.
+                  </p>
+                  
+                  <div class="flex items-center gap-2 pt-2">
+                    <span class="text-[10px] font-bold px-2 py-1 rounded-full bg-white/10 backdrop-blur-md text-emerald-200 border border-white/10 flex items-center gap-1">
+                      <span>⏱</span> 18 min
+                    </span>
+                    <button 
+                      onclick="heroOrderNow()" 
+                      class="px-3 py-1 rounded-full bg-white hover:bg-emerald-50 text-gray-900 text-xs font-bold shadow-md active:scale-95 transition-all flex items-center gap-1"
+                    >
+                      <span>Order now</span>
+                      <span class="text-xs">→</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Delivery Scooter Illustration -->
+                <div id="hero-rider-illustration" class="w-28 h-24 ride-bounce flex items-center justify-center flex-shrink-0">
+                  <!-- Injected by foodie-app.js -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. SEARCH BAR -->
+          <div class="px-4">
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-gray-400 text-sm">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </span>
+              <input 
+                type="text" 
+                id="search-input" 
+                oninput="handleSearchInput(this.value)"
+                placeholder="Search burgers, ramen, pizza" 
+                class="w-full bg-white text-xs font-semibold text-gray-800 placeholder-gray-400 pl-10 pr-9 py-3 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-gray-100 outline-none focus:border-[#23A056] focus:ring-2 focus:ring-emerald-500/10 transition-all"
+              />
+              <button 
+                id="search-clear-btn" 
+                onclick="clearSearch()" 
+                class="hidden absolute right-3 w-5 h-5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 text-[10px] flex items-center justify-center font-bold"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. CATEGORIES SECTION -->
+          <div class="space-y-2.5">
+            <div class="px-4 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+                <h3 class="text-sm font-extrabold text-gray-900 tracking-tight">Categories</h3>
+              </div>
+              <button onclick="selectCategory('All')" class="text-xs font-bold text-[#23A056] hover:underline">See All</button>
+            </div>
+            <!-- Horizontal Scroll of Category Circles -->
+            <div id="categories-list" class="flex items-center gap-3.5 px-4 overflow-x-auto smooth-scroll pb-1">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+          </div>
+
+          <!-- 5. ORDER AGAIN SECTION -->
+          <div class="space-y-2.5">
+            <div class="px-4 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+                <h3 class="text-sm font-extrabold text-gray-900 tracking-tight">Order again</h3>
+              </div>
+            </div>
+            <!-- Horizontal Scroll Cards -->
+            <div id="order-again-list" class="flex items-center gap-3 px-4 overflow-x-auto smooth-scroll pb-1">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+          </div>
+
+          <!-- 6. DEALS FOR YOU SECTION -->
+          <div class="space-y-2.5">
+            <div class="px-4 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+                <h3 class="text-sm font-extrabold text-gray-900 tracking-tight">Deals for you</h3>
+              </div>
+              <button onclick="switchTab('offers')" class="text-xs font-bold text-[#23A056] hover:underline">See All</button>
+            </div>
+            <!-- Horizontal Deals Cards -->
+            <div id="deals-list" class="flex items-center gap-3 px-4 overflow-x-auto smooth-scroll pb-1">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+          </div>
+
+          <!-- 7. POPULAR RESTAURANTS NEAR YOU -->
+          <div class="space-y-2.5">
+            <div class="px-4 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+                <h3 class="text-sm font-extrabold text-gray-900 tracking-tight">Popular restaurants near you</h3>
+              </div>
+            </div>
+            <div id="restaurants-list" class="flex items-center gap-3.5 px-4 overflow-x-auto smooth-scroll pb-1">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+          </div>
+
+          <!-- 8. FAST DELIVERY 15 MIN OR LESS -->
+          <div class="space-y-2.5">
+            <div class="px-4 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+                <h3 class="text-sm font-extrabold text-gray-900 tracking-tight">Fast delivery · 15 min or less</h3>
+              </div>
+            </div>
+            <div id="fast-delivery-list" class="flex items-center gap-3 px-4 overflow-x-auto smooth-scroll pb-1">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+          </div>
+
+          <!-- 9. POPULAR RIGHT NOW (2-COLUMN GRID) -->
+          <div id="section-popular-dishes" class="space-y-2.5 px-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+                <h3 class="text-sm font-extrabold text-gray-900 tracking-tight">Popular right now</h3>
+              </div>
+            </div>
+            <!-- 2-Column Grid -->
+            <div id="popular-dishes-grid" class="grid grid-cols-2 gap-3 pb-6">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TAB 2: SAVED / FAVORITES VIEW -->
+        <div id="view-saved" class="hidden px-4 pt-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+              <h3 class="text-base font-extrabold text-gray-900">Your Saved Favorites</h3>
+            </div>
+            <span class="text-xs font-bold text-gray-400">Tap dish to reorder</span>
+          </div>
+          <div id="saved-items-list" class="space-y-3">
+            <!-- Rendered by foodie-app.js -->
+          </div>
+        </div>
+
+        <!-- TAB 3: CART VIEW -->
+        <div id="view-cart" class="hidden px-4 pt-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+              <h3 class="text-base font-extrabold text-gray-900">Your Order Cart</h3>
+            </div>
+            <button onclick="openAddressModal()" class="text-xs text-[#23A056] font-bold">Change Address</button>
+          </div>
+
+          <!-- Empty Cart State -->
+          <div id="cart-empty-state" class="hidden text-center py-16 px-4">
+            <span class="text-4xl block mb-3">🛍️</span>
+            <h4 class="text-base font-bold text-gray-800">Your cart is hungry</h4>
+            <p class="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Browse our delicious dishes and add your favorites to checkout.</p>
+            <button onclick="switchTab('home')" class="mt-4 px-4 py-2 bg-[#23A056] text-white text-xs font-bold rounded-xl shadow-md">Browse Menu</button>
+          </div>
+
+          <!-- Filled Cart Content -->
+          <div id="cart-filled-state" class="space-y-4">
+            <!-- Items Container -->
+            <div id="cart-items-container" class="space-y-2.5">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+
+            <!-- Applied Coupon Pill -->
+            <div id="cart-applied-coupon-pill" class="hidden bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-between">
+              <!-- Rendered by foodie-app.js -->
+            </div>
+
+            <!-- Quick Tip Driver Options -->
+            <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-gray-800 flex items-center gap-1">
+                  <span>🛵</span> Tip your Courier
+                </span>
+                <span class="text-[11px] text-gray-400 font-medium">100% goes to driver</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="tip-btn-1" onclick="setTip(1.00)" class="flex-1 py-1.5 text-xs font-bold rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200">$1</button>
+                <button id="tip-btn-2" onclick="setTip(2.00)" class="flex-1 py-1.5 text-xs font-bold rounded-xl bg-[#23A056] text-white shadow-xs">$2</button>
+                <button id="tip-btn-3" onclick="setTip(3.00)" class="flex-1 py-1.5 text-xs font-bold rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200">$3</button>
+                <button id="tip-btn-5" onclick="setTip(5.00)" class="flex-1 py-1.5 text-xs font-bold rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200">$5</button>
+              </div>
+            </div>
+
+            <!-- Summary Breakdown -->
+            <div class="bg-white rounded-3xl p-4 border border-gray-100 shadow-xs space-y-2 text-xs">
+              <div class="flex justify-between text-gray-500">
+                <span>Subtotal</span>
+                <span id="cart-summary-subtotal" class="font-bold text-gray-800">$0.00</span>
+              </div>
+              <div id="cart-summary-discount-row" class="hidden flex justify-between text-emerald-600 font-bold">
+                <span>Promo Discount</span>
+                <span id="cart-summary-discount">-$0.00</span>
+              </div>
+              <div class="flex justify-between text-gray-500">
+                <span>Delivery Fee</span>
+                <span id="cart-summary-delivery" class="font-bold text-gray-800">$2.50</span>
+              </div>
+              <div class="flex justify-between text-gray-500">
+                <span>Govt Tax (6%)</span>
+                <span id="cart-summary-tax" class="font-bold text-gray-800">$0.00</span>
+              </div>
+              <div class="flex justify-between text-gray-500">
+                <span>Driver Tip</span>
+                <span id="cart-summary-tip" class="font-bold text-gray-800">$2.00</span>
+              </div>
+              <div class="border-t border-gray-100 pt-2 flex justify-between text-sm font-extrabold text-gray-900">
+                <span>Total Amount</span>
+                <span id="cart-summary-total" class="text-base text-[#23A056] font-black">$0.00</span>
+              </div>
+            </div>
+
+            <!-- Place Order Button -->
+            <button 
+              onclick="placeOrder()" 
+              class="w-full py-3.5 rounded-2xl bg-[#23A056] hover:bg-[#1E8A49] text-white text-sm font-black shadow-lg shadow-emerald-600/30 active:scale-98 transition-all flex items-center justify-center gap-2"
+            >
+              <span>Slide to Place Order</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 4: OFFERS VIEW -->
+        <div id="view-offers" class="hidden px-4 pt-4 space-y-4">
+          <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
+            <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+            <h3 class="text-base font-extrabold text-gray-900">Available Deals & Vouchers</h3>
+          </div>
+          <div id="offers-items-list" class="space-y-3">
+            <!-- Rendered by foodie-app.js -->
+          </div>
+        </div>
+
+        <!-- TAB 5: PROFILE VIEW -->
+        <div id="view-profile" class="hidden px-4 pt-4 space-y-4">
+          <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
+            <span class="w-1.5 h-4 bg-[#23A056] rounded-full inline-block"></span>
+            <h3 class="text-base font-extrabold text-gray-900">My Profile</h3>
+          </div>
+          <div id="profile-content-container">
+            <!-- Rendered by foodie-app.js -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 10. BOTTOM NAVIGATION BAR -->
+      <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-100 px-3 pt-2 pb-5 z-40 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+        <!-- 1. Home -->
+        <button 
+          id="tab-btn-home" 
+          onclick="switchTab('home')" 
+          class="flex flex-col items-center gap-0.5 text-[#23A056] transition-colors focus:outline-none relative group"
+        >
+          <div class="tab-indicator w-5 h-0.5 bg-[#23A056] rounded-full absolute -top-2 transition-opacity"></div>
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+          <span class="text-[10px] font-extrabold">Home</span>
+        </button>
+
+        <!-- 2. Saved -->
+        <button 
+          id="tab-btn-saved" 
+          onclick="switchTab('saved')" 
+          class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none relative group"
+        >
+          <div class="tab-indicator w-5 h-0.5 bg-[#23A056] rounded-full absolute -top-2 opacity-0 transition-opacity"></div>
+          <div class="relative">
+            <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+            <span id="saved-nav-badge" class="hidden absolute -top-1 -right-2 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-bold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[10px] font-bold">Saved</span>
+        </button>
+
+        <!-- 3. Cart -->
+        <button 
+          id="tab-btn-cart" 
+          onclick="switchTab('cart')" 
+          class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none relative group"
+        >
+          <div class="tab-indicator w-5 h-0.5 bg-[#23A056] rounded-full absolute -top-2 opacity-0 transition-opacity"></div>
+          <div class="relative">
+            <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119.993z" />
+            </svg>
+            <span id="cart-nav-badge" class="hidden absolute -top-1 -right-2 w-4 h-4 rounded-full bg-[#23A056] text-white text-[9px] font-bold flex items-center justify-center">1</span>
+          </div>
+          <span class="text-[10px] font-bold">Cart</span>
+        </button>
+
+        <!-- 4. Offers -->
+        <button 
+          id="tab-btn-offers" 
+          onclick="switchTab('offers')" 
+          class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none relative group"
+        >
+          <div class="tab-indicator w-5 h-0.5 bg-[#23A056] rounded-full absolute -top-2 opacity-0 transition-opacity"></div>
+          <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+          </svg>
+          <span class="text-[10px] font-bold">Offers</span>
+        </button>
+
+        <!-- 5. Profile -->
+        <button 
+          id="tab-btn-profile" 
+          onclick="switchTab('profile')" 
+          class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none relative group"
+        >
+          <div class="tab-indicator w-5 h-0.5 bg-[#23A056] rounded-full absolute -top-2 opacity-0 transition-opacity"></div>
+          <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span class="text-[10px] font-bold">Profile</span>
+        </button>
+      </nav>
+
+      <!-- iOS Bottom Home Indicator Bar -->
+      <div class="w-full h-4 bg-white flex items-center justify-center absolute bottom-0 left-0 right-0 z-50 pointer-events-none">
+        <div class="w-32 h-1 bg-gray-900/30 rounded-full"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-6 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- CONFETTI CANVAS -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- MODAL 1: DISH DETAIL & CUSTOMIZER MODAL -->
+  <div id="dish-detail-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all">
+    <div class="bg-white rounded-t-[36px] sm:rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Foodie Signature</span>
+        <button onclick="closeDishModal()" class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Dish Image Showcase -->
+      <div id="modal-dish-image-box" class="w-full h-36 rounded-2xl bg-amber-50 p-4 flex items-center justify-center">
+        <!-- SVG injected -->
+      </div>
+
+      <div>
+        <div class="flex items-start justify-between">
+          <h3 id="modal-dish-title" class="text-base font-extrabold text-gray-900">Dish Name</h3>
+          <span id="modal-dish-price" class="text-base font-black text-[#23A056]">$0.00</span>
+        </div>
+        <p id="modal-dish-desc" class="text-xs text-gray-500 mt-1 leading-relaxed">Delicious description</p>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs font-semibold text-gray-600 py-1 border-y border-gray-100">
+        <span class="flex items-center gap-1"><span>🔥</span> <span id="modal-dish-cals">500 Cal</span></span>
+        <span>•</span>
+        <span class="flex items-center gap-1"><span>⏱</span> <span id="modal-dish-time">20 min</span></span>
+        <span>•</span>
+        <span class="flex items-center gap-1"><span>⭐</span> 4.9 (500+ reviews)</span>
+      </div>
+
+      <!-- Quantity Counter & Add To Cart Button -->
+      <div class="pt-2 flex items-center gap-3">
+        <div class="flex items-center gap-3 bg-gray-100 px-3 py-2 rounded-2xl">
+          <button onclick="updateDishModalQty(-1)" class="text-sm font-bold text-gray-600 hover:text-black w-5 h-5 flex items-center justify-center">-</button>
+          <span id="modal-dish-qty" class="text-xs font-bold text-gray-900 min-w-[14px] text-center">1</span>
+          <button onclick="updateDishModalQty(1)" class="text-sm font-bold text-gray-600 hover:text-black w-5 h-5 flex items-center justify-center">+</button>
+        </div>
+        <button 
+          id="modal-dish-add-btn" 
+          onclick="confirmAddDishFromModal()"
+          class="flex-1 py-3 bg-[#23A056] hover:bg-[#1E8A49] text-white text-xs font-bold rounded-2xl shadow-md active:scale-95 transition-all text-center"
+        >
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADDRESS PICKER MODAL -->
+  <div id="address-picker-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-gray-900">Select Delivery Location</h3>
+        <button onclick="closeAddressModal()" class="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="address-modal-items" class="space-y-2">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Add New Address Form -->
+      <div class="pt-3 border-t border-gray-100 space-y-2">
+        <span class="text-xs font-bold text-gray-700 block">Add New Location</span>
+        <input type="text" id="new-addr-label" placeholder="Label (e.g. Partner's House, Studio)" class="w-full text-xs p-2.5 border border-gray-200 rounded-xl outline-none focus:border-[#23A056]">
+        <input type="text" id="new-addr-full" placeholder="Address (e.g. 50 Bangsar Baru, KL)" class="w-full text-xs p-2.5 border border-gray-200 rounded-xl outline-none focus:border-[#23A056]">
+        <button onclick="addNewAddressFromInput()" class="w-full bg-[#23A056] text-white text-xs font-bold py-2.5 rounded-xl hover:bg-emerald-600 transition-colors">Save Address</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: NOTIFICATIONS SHEET -->
+  <div id="notifications-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
+          <span>🔔</span> Notifications
+        </h3>
+        <button onclick="closeNotificationsModal()" class="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-1">
+          <div class="flex items-center justify-between font-bold text-emerald-900">
+            <span>🎉 Special Welcome Voucher</span>
+            <span class="text-[10px] text-emerald-600">Just now</span>
+          </div>
+          <p class="text-emerald-800 text-[11px]">Use promo code FOODIE30 to get 30% discount on your meal today!</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 space-y-1">
+          <div class="flex items-center justify-between font-bold text-gray-800">
+            <span>🛵 Free Shipping Active</span>
+            <span class="text-[10px] text-gray-400">10m ago</span>
+          </div>
+          <p class="text-gray-500 text-[11px]">Zero delivery charges for orders within 5km radius this afternoon.</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 space-y-1">
+          <div class="flex items-center justify-between font-bold text-gray-800">
+            <span>⭐ Burger Hunt Trending</span>
+            <span class="text-[10px] text-gray-400">1h ago</span>
+          </div>
+          <p class="text-gray-500 text-[11px]">Burger Hunt is voted #1 Best Smashed Cheeseburger this week.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: LIVE ORDER TRACKING MODAL -->
+  <div id="live-tracking-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-[36px] sm:rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase text-emerald-600 tracking-wider">Live Courier Dispatch</span>
+          <h3 id="tracker-order-id" class="text-sm font-black text-gray-900">Order #FD-8942</h3>
+        </div>
+        <button onclick="closeLiveTrackingModal()" class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Animated Simulation Map -->
+      <div class="w-full h-36 rounded-2xl bg-slate-900 relative overflow-hidden p-3 border border-slate-800 flex flex-col justify-between">
+        <!-- Stylized Map Grid Lines -->
+        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#34d399 1px, transparent 1px); background-size: 16px 16px;"></div>
+        
+        <!-- Animated Route Line -->
+        <div class="absolute top-1/2 left-6 right-6 h-1 bg-emerald-500/40 -translate-y-1/2">
+          <div class="h-full bg-emerald-400 animate-pulse w-full"></div>
+        </div>
+
+        <!-- Restaurant Pin -->
+        <div class="absolute top-1/2 left-6 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs shadow-md">
+          🍳
+        </div>
+
+        <!-- Moving Scooter Marker -->
+        <div id="tracker-scooter-marker" class="absolute top-1/2 left-[35%] -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#23A056] text-white flex items-center justify-center text-sm shadow-lg ring-4 ring-emerald-500/30 transition-all duration-1000">
+          🛵
+        </div>
+
+        <!-- Destination Pin -->
+        <div class="absolute top-1/2 right-6 -translate-y-1/2 translate-x-1/2 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs shadow-md">
+          🏠
+        </div>
+
+        <!-- Map top HUD -->
+        <div class="relative z-10 flex items-center justify-between text-[10px] font-bold text-white bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-xl">
+          <span class="flex items-center gap-1.5 text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live GPS Signal
+          </span>
+          <span id="tracker-eta-timer" class="text-white">18 mins</span>
+        </div>
+
+        <!-- Map bottom HUD -->
+        <div class="relative z-10 text-[10px] text-zinc-300 bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-xl truncate">
+          Destination: 12 Jalan Ampang, Kuala Lumpur
+        </div>
+      </div>
+
+      <!-- Live Status Text -->
+      <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
+        <h4 id="tracker-status-label" class="text-xs font-black text-emerald-900">Ahmad is heading your way</h4>
+        <p class="text-[10px] text-emerald-700 mt-0.5">Estimated delivery window is active</p>
+      </div>
+
+      <!-- Step Timeline -->
+      <div id="tracker-steps-timeline" class="space-y-3 py-1">
+        <!-- Rendered by foodie-app.js -->
+      </div>
+
+      <!-- Courier Driver Card -->
+      <div class="bg-gray-50 rounded-2xl p-3 border border-gray-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-full bg-[#23A056] text-white text-base font-bold flex items-center justify-center">
+            🛵
+          </div>
+          <div>
+            <h5 id="tracker-driver-name" class="text-xs font-bold text-gray-900">Ahmad Farhan</h5>
+            <p id="tracker-driver-vehicle" class="text-[10px] text-gray-400">Honda Wave 125X • ⭐ 4.9</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="showToast('Calling driver Ahmad (+60 17-889 2314)...', '📞')" class="w-8 h-8 rounded-full bg-white hover:bg-emerald-50 text-[#23A056] border border-gray-200 flex items-center justify-center text-xs shadow-xs" title="Call Courier">
+            📞
+          </button>
+          <button onclick="showToast('Messaging courier: On my way to lobby!', '💬')" class="w-8 h-8 rounded-full bg-white hover:bg-emerald-50 text-[#23A056] border border-gray-200 flex items-center justify-center text-xs shadow-xs" title="Chat with Courier">
+            💬
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC SCRIPT -->
+  <script src="./src/foodie-app.js"></script>
+</body>
+</html>
